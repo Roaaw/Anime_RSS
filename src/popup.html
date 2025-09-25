@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        /* Variáveis de tema - padrão (claro) */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #eeeeee;
+            --card-hover-shadow: rgba(0, 0, 0, 0.1);
+            --tab-active-color: #3498db;
+            --my-list-tab-active: #4CAF50;
+            --button-bg: #3498db;
+            --button-hover: #2980b9;
+            --remove-btn-bg: #e74c3c;
+            --loading-bg: #f3f3f3;
+            --loading-spinner: #3498db;
+            --pagination-disabled: #95a5a6;
+            --subtitle-color: #666666;
+            --airing-text: #E91E63;
+            --airing-bg: #FCE4EC;
+        }
+
+        /* Tema escuro */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #1e1e1e;
+                --text-color: #f0f0f0;
+                --border-color: #444444;
+                --card-hover-shadow: rgba(255, 255, 255, 0.1);
+                --tab-active-color: #5dade2;
+                --my-list-tab-active: #58d68d;
+                --button-bg: #5dade2;
+                --button-hover: #3498db;
+                --remove-btn-bg: #c0392b;
+                --loading-bg: #2c3e50;
+                --loading-spinner: #5dade2;
+                --pagination-disabled: #7f8c8d;
+                --subtitle-color: #aaaaaa;
+                --airing-text: #ff79b0;
+                --airing-bg: #4a2732;
+                .episode-progress,
+                .release-date {
+                    color: #aaa;
+                }
+                .progress-text {
+                    color: #5dade2;
+                }
+                #searchInput {
+                    background: #2c3e50;
+                    border-color: #444;
+                    color: #fff;
+                }
+
+                #clearSearch {
+                    color: #777;
+                }
+            }
+        }
+
+        body {
+            width: 400px;
+            /* Remova a altura fixa para que ela se adapte ao conteúdo */
+            min-height: 560px; /* Altura mínima */
+            max-height: 560px; /* Altura máxima para evitar que fique muito grande */
+            padding: 10px;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            overflow: hidden; /* Impede o scroll global */
+        }
+
+        /* Container principal que vai crescer com o conteúdo */
+        .container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden; /* Remove scroll interno */
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .tab {
+            padding: 8px 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: var(--text-color);
+        }
+        .tab.active {
+            border-bottom: 2px solid var(--tab-active-color);
+            font-weight: bold;
+        }
+        /* Ajuste para a lista de animes */
+        #discoveryList {
+            flex: 1;
+            overflow-y: visible; /* Mude de 'auto' para 'visible' */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Ajuste para os cards de anime */
+        .anime-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            flex-shrink: 0; /* Impede que os cards encolham */
+        }
+        .anime-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--card-hover-shadow);
+        }
+        .anime-cover {
+            width: 120px;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .anime-info {
+            flex: 1;
+        }
+        .anime-title {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: clamp(0.9rem, 2vw, 1.1rem); /* Mínimo 0.9rem, ideal 2% da largura da viewport, máximo 1.1rem */
+        }
+        .anime-subtitle {
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            color: var(--subtitle-color);
+            margin-bottom: 5px;
+        }
+        .anime-airing {
+            font-size: 0.75em;
+            color: var(--airing-text);
+            background: var(--airing-bg);
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        .monitor-btn {
+            transition: all 0.2s ease;
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            /*padding: 5px 10px;*/
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+            padding: clamp(4px, 1vw, 8px) clamp(8px, 1.5vw, 12px);
+        }
+        .monitor-btn:hover {
+            background: var(--button-hover);
+        }
+        .monitor-btn.monitoring {
+            background: var(--button-bg);
+            filter: brightness(1.1);
+            background: var(--my-list-tab-active);
+        }
+        .watched-btn{
+            transition: all 0.2s ease;
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            /*padding: 5px 10px;*/
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+            padding: clamp(4px, 1vw, 8px) clamp(8px, 1.5vw, 12px);
+        }
+        #loadingIndicator {
+            text-align: center;
+            padding: 20px;
+        }
+        .loader {
+            border: 3px solid var(--loading-bg);
+            border-top: 3px solid var(--loading-spinner);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tab[data-tab="myList"].active {
+            border-bottom: 2px solid var(--my-list-tab-active);
+        }
+        #discoveryList {
+            display: none;
+        }
+
+        [data-tab="discovery"].active ~ #discoveryList,
+        [data-tab="myList"].active ~ #myList {
+            display: block;
+        }
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .pagination-controls button {
+            padding: 5px 10px;
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .pagination-controls button:disabled {
+            background: var(--pagination-disabled);
+            cursor: not-allowed;
+        }
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+            color: var(--subtitle-color);
+        }
+
+        .remove-btn {
+            background: var(--remove-btn-bg);
+            color: white;
+            border: none;
+            /*padding: 3px 8px;*/
+            border-radius: 3px;
+            margin-left: 10px;
+            /*font-size: 0.8em;*/
+            cursor: pointer;
+            font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+            padding: clamp(4px, 1vw, 8px) clamp(8px, 1.5vw, 12px);
+        }
+
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            align-items: center;
+        }
+
+        .pagination-controls button {
+            padding: 5px 10px;
+            min-width: 80px;
+        }
+        #prev-page, #next-page {
+            padding: 5px 15px;
+            min-width: 80px;
+        }
+        .tab[data-tab="toWatch"].active {
+            border-bottom: 2px solid #FFA500; /* Laranja para diferenciar */
+        }
+        .episode-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .episode-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .episode-btn.decrease {
+            background: #e74c3c;
+        }
+
+        .episode-btn.increase {
+            background: #2ecc71;
+        }
+
+        .episode-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .episode-display {
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .episode-progress {
+            font-size: 0.9em;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .release-date {
+            font-size: 0.8em;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .progress-text {
+            font-weight: bold;
+            color: #3498db;
+        }
+        /* Ajuste para o container de pesquisa */
+        .search-container {
+            position: relative;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0; /* Impede que encolha */
+        }
+
+        /* Ajuste para os controles de paginação */
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            align-items: center;
+            flex-shrink: 0; /* Impede que encolha */
+        }
+
+        /* Ajuste para o indicador de carregamento */
+        #loadingIndicator {
+            text-align: center;
+            padding: 20px;
+            flex-shrink: 0; /* Impede que encolha */
+        }
+
+        .search-container::after {
+            /*content: attr(data-count);*/
+            margin-left: 10px;
+            font-size: 0.8em;
+            color: #666;
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 8px 35px 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: #3498db;
+        }
+
+        #clearSearch {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            padding: 0 5px;
+        }
+
+        #clearSearch:hover {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Pesquisar animes...">
+        <button id="clearSearch">×</button>
+    </div>
+    <div class="tabs">
+        <div class="tab active" data-tab="myList">Minha Lista</div>
+        <div class="tab" data-tab="discovery">Airing</div>
+        <div class="tab" data-tab="toWatch">Assistir</div>
+    </div>
+
+    <div id="discoveryList"></div>
+
+    <div id="loadingIndicator">
+        <div class="loader"></div>
+        <p>Carregando lançamentos...</p>
+    </div>
+
+    <div class="pagination-controls">
+        <button id="prev-page" disabled>Anterior</button>
+        <span id="page-info">Página 1</span>
+        <button id="next-page">Próxima</button>
+    </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

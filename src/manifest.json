@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Anime Release Tracker",
+  "version": "1.0",
+  "description": "Monitora lançamentos de animes no AniChart e gera notificações.",
+  "permissions": ["storage", "alarms", "notifications", "scripting", "activeTab"],
+  "host_permissions": ["https://graphql.anilist.co/*", "https://anroll.net/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "64": "icon64.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
